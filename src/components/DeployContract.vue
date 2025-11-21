@@ -16,7 +16,7 @@
                 : 'border-gray-200 hover:border-gray-300'
             ]"
           >
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">WTFApe (ERC721)</h3>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">ERC721</h3>
             <p class="text-sm text-gray-600">标准 ERC721 NFT 合约，每个 Token 唯一</p>
             <div class="mt-4 flex items-center justify-center space-x-2 text-sm text-gray-500">
               <span class="badge badge-info">总量: 10,000</span>
@@ -33,7 +33,7 @@
                 : 'border-gray-200 hover:border-gray-300'
             ]"
           >
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">BAYC1155 (ERC1155)</h3>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">ERC1155</h3>
             <p class="text-sm text-gray-600">多代币标准，支持批量操作</p>
             <div class="mt-4 flex items-center justify-center space-x-2 text-sm text-gray-500">
               <span class="badge badge-info">最大 ID: 10,000</span>
@@ -72,7 +72,7 @@
       <div v-if="contractType === 'BAYC1155'" class="space-y-4">
         <div class="p-4 bg-blue-50 border border-blue-200 rounded-lg">
           <p class="text-sm text-blue-800">
-            <strong>注意:</strong> BAYC1155 合约构造函数不需要参数，名称和符号已预设为 "BAYC1155"
+            <strong>注意:</strong> 合约构造函数不需要参数，名称和符号已预设为 "BAYC1155"
           </p>
         </div>
         <p class="text-sm text-gray-500">
@@ -102,7 +102,7 @@
 
       <!-- WTFApe 合约 -->
       <div v-if="contractsStore.deployedContracts.WTFApe.length > 0" class="mb-6">
-        <h4 class="text-lg font-semibold text-gray-700 mb-3">WTFApe (ERC721)</h4>
+        <h4 class="text-lg font-semibold text-gray-700 mb-3">ERC721</h4>
         <div class="space-y-2">
           <div
             v-for="contract in contractsStore.deployedContracts.WTFApe"
@@ -141,7 +141,7 @@
 
       <!-- BAYC1155 合约 -->
       <div v-if="contractsStore.deployedContracts.BAYC1155.length > 0">
-        <h4 class="text-lg font-semibold text-gray-700 mb-3">BAYC1155 (ERC1155)</h4>
+        <h4 class="text-lg font-semibold text-gray-700 mb-3">ERC1155</h4>
         <div class="space-y-2">
           <div
             v-for="contract in contractsStore.deployedContracts.BAYC1155"

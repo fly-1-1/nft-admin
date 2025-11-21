@@ -151,6 +151,20 @@ export function getBAYC1155Contract(address, signerOrProvider) {
 }
 
 /**
+ * 通用 ERC721 合约实例获取函数（别名）
+ */
+export function getERC721Contract(address, signerOrProvider) {
+  return getWTFApeContract(address, signerOrProvider)
+}
+
+/**
+ * 通用 ERC1155 合约实例获取函数（别名）
+ */
+export function getERC1155Contract(address, signerOrProvider) {
+  return getBAYC1155Contract(address, signerOrProvider)
+}
+
+/**
  * ERC721 操作
  */
 export const ERC721Operations = {
