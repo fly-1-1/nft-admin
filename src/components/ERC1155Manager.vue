@@ -122,6 +122,43 @@
                   />
                 </div>
               </div>
+              <div>
+                <label class="label">NFT 名称 (可选)</label>
+                <input
+                  v-model="mintForm.name"
+                  type="text"
+                  class="input"
+                  placeholder="BAYC1155 #1"
+                />
+              </div>
+              <div>
+                <label class="label">描述 (可选)</label>
+                <textarea
+                  v-model="mintForm.description"
+                  class="input min-h-[90px]"
+                  placeholder="这是一个 ERC1155 NFT"
+                />
+              </div>
+              <div>
+                <label class="label">图片 URL (可选)</label>
+                <input
+                  v-model="mintForm.image"
+                  type="url"
+                  class="input"
+                  placeholder="https://.../image.png"
+                />
+                <p class="mt-1 text-xs text-gray-500">留空则不生成 metadata。建议上传到 IPFS/Arweave 等永久存储。</p>
+              </div>
+              <div>
+                <label class="label">自定义 Metadata URL (可选)</label>
+                <input
+                  v-model="mintForm.metadataUrl"
+                  type="url"
+                  class="input"
+                  placeholder="https://.../metadata.json"
+                />
+                <p class="mt-1 text-xs text-gray-500">若填写此字段，将直接使用该链接作为 uri。</p>
+              </div>
               <button
                 @click="handleMint"
                 :disabled="loading || !mintForm.to || mintForm.id === '' || !mintForm.amount"
@@ -373,7 +410,11 @@ const queryResults = ref({
 const mintForm = ref({
   to: '',
   id: '',
-  amount: 1
+  amount: 1,
+  name: '',
+  description: '',
+  image: '',
+  metadataUrl: ''
 })
 
 const mintBatchForm = ref({
@@ -445,19 +486,62 @@ async function handleMint() {
   loading.value = true
   try {
     const contract = getContract()
-    await ERC1155Operations.mint(
-      contract,
-      mintForm.value.to,
-      mintForm.value.id,
-      mintForm.value.amount
-    )
+    const tokenURI = buildMetadataURI(mintForm.value)
+    if (tokenURI) {
+      await ERC1155Operations.mintWithTokenURI(
+        contract,
+        mintForm.value.to,
+        mintForm.value.id,
+        mintForm.value.amount,
+        tokenURI
+      )
+    } else {
+      await ERC1155Operations.mint(
+        contract,
+        mintForm.value.to,
+        mintForm.value.id,
+        mintForm.value.amount
+      )
+    }
     alert('铸造成功!')
-    mintForm.value = { to: '', id: '', amount: 1 }
+    mintForm.value = {
+      to: '',
+      id: '',
+      amount: 1,
+      name: '',
+      description: '',
+      image: '',
+      metadataUrl: ''
+    }
   } catch (error) {
     alert(`铸造失败: ${error.message}`)
   } finally {
     loading.value = false
   }
+}
+
+function buildMetadataURI(form) {
+  const metadataUrl = form.metadataUrl && form.metadataUrl.trim()
+  if (metadataUrl) {
+    return metadataUrl
+  }
+
+  const image = form.image && form.image.trim()
+  if (!image) {
+    return ''
+  }
+
+  const name = form.name && form.name.trim() ? form.name.trim() : `BAYC1155 #${form.id}`
+  const description = form.description && form.description.trim() ? form.description.trim() : ''
+
+  const metadata = {
+    name,
+    description,
+    image
+  }
+
+  const json = JSON.stringify(metadata)
+  return `data:application/json;utf8,${encodeURIComponent(json)}`
 }
 
 async function handleMintBatch() {

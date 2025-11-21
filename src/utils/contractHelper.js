@@ -161,6 +161,12 @@ export const ERC721Operations = {
     return tx
   },
 
+  async mintWithTokenURI(contract, to, tokenId, tokenURI) {
+    const tx = await contract.mintWithTokenURI(to, tokenId, tokenURI)
+    await tx.wait()
+    return tx
+  },
+
   // 转账
   async transferFrom(contract, from, to, tokenId) {
     const tx = await contract.transferFrom(from, to, tokenId)
@@ -226,6 +232,12 @@ export const ERC1155Operations = {
     return tx
   },
 
+  async mintWithTokenURI(contract, to, id, amount, tokenURI) {
+    const tx = await contract.mintWithTokenURI(to, id, amount, tokenURI)
+    await tx.wait()
+    return tx
+  },
+
   // 批量铸造
   async mintBatch(contract, to, ids, amounts) {
     const tx = await contract.mintBatch(to, ids, amounts)
@@ -267,6 +279,12 @@ export const ERC1155Operations = {
   // 查询 URI
   async uri(contract, id) {
     return await contract.uri(id)
+  },
+
+  async setTokenURI(contract, id, tokenURI) {
+    const tx = await contract.setTokenURI(id, tokenURI)
+    await tx.wait()
+    return tx
   },
 
   // 查询授权

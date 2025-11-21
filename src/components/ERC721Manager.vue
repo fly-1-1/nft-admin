@@ -137,6 +137,43 @@
               placeholder="0"
             />
           </div>
+          <div>
+            <label class="label">NFT 名称 (可选)</label>
+            <input
+              v-model="mintForm.name"
+              type="text"
+              class="input"
+              placeholder="WTFApe #1"
+            />
+          </div>
+          <div>
+            <label class="label">描述 (可选)</label>
+            <textarea
+              v-model="mintForm.description"
+              class="input min-h-[90px]"
+              placeholder="这是一只独特的 WTFApe"
+            />
+          </div>
+          <div>
+            <label class="label">图片 URL (可选)</label>
+            <input
+              v-model="mintForm.image"
+              type="url"
+              class="input"
+              placeholder="https://.../image.png"
+            />
+            <p class="mt-1 text-xs text-gray-500">留空则不生成 metadata。建议上传到 IPFS/Arweave 等永久存储。</p>
+          </div>
+          <div>
+            <label class="label">自定义 Metadata URL (可选)</label>
+            <input
+              v-model="mintForm.metadataUrl"
+              type="url"
+              class="input"
+              placeholder="https://.../metadata.json"
+            />
+            <p class="mt-1 text-xs text-gray-500">若填写此字段，将直接使用该链接作为 tokenURI，覆盖上方图片生成的 metadata。</p>
+          </div>
           <button
             @click="handleMint"
             :disabled="loading || !mintForm.to || mintForm.tokenId === ''"
@@ -325,7 +362,11 @@ const queryResults = ref({
 // 铸造表单
 const mintForm = ref({
   to: '',
-  tokenId: ''
+  tokenId: '',
+  name: '',
+  description: '',
+  image: '',
+  metadataUrl: ''
 })
 
 // 转账表单
@@ -406,14 +447,55 @@ async function handleMint() {
   loading.value = true
   try {
     const contract = getContract()
-    await ERC721Operations.mint(contract, mintForm.value.to, mintForm.value.tokenId)
+    const tokenURI = buildMetadataURI(mintForm.value)
+    if (tokenURI) {
+      await ERC721Operations.mintWithTokenURI(
+        contract,
+        mintForm.value.to,
+        mintForm.value.tokenId,
+        tokenURI
+      )
+    } else {
+      await ERC721Operations.mint(contract, mintForm.value.to, mintForm.value.tokenId)
+    }
     alert('铸造成功!')
-    mintForm.value = { to: '', tokenId: '' }
+    mintForm.value = {
+      to: '',
+      tokenId: '',
+      name: '',
+      description: '',
+      image: '',
+      metadataUrl: ''
+    }
   } catch (error) {
     alert(`铸造失败: ${error.message}`)
   } finally {
     loading.value = false
   }
+}
+
+function buildMetadataURI(form) {
+  const metadataUrl = form.metadataUrl && form.metadataUrl.trim()
+  if (metadataUrl) {
+    return metadataUrl
+  }
+
+  const image = form.image && form.image.trim()
+  if (!image) {
+    return ''
+  }
+
+  const name = form.name && form.name.trim() ? form.name.trim() : `WTFApe #${form.tokenId}`
+  const description = form.description && form.description.trim() ? form.description.trim() : ''
+
+  const metadata = {
+    name,
+    description,
+    image
+  }
+
+  const json = JSON.stringify(metadata)
+  return `data:application/json;utf8,${encodeURIComponent(json)}`
 }
 
 async function handleTransferFrom() {
