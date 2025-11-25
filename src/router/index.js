@@ -3,12 +3,18 @@ import { useWalletStore } from '../stores/wallet'
 import Home from '../views/Home.vue'
 import Deploy from '../views/Deploy.vue'
 import ERC721 from '../views/ERC721.vue'
+import ERC721A from '../views/ERC721A.vue'
 import ERC1155 from '../views/ERC1155.vue'
 
 // ERC721 子页面
 import ERC721Mint from '../views/erc721/Mint.vue'
 import ERC721Query from '../views/erc721/Query.vue'
 import ERC721Approve from '../views/erc721/Approve.vue'
+
+// ERC721A 子页面
+import ERC721AMint from '../views/erc721a/Mint.vue'
+import ERC721AQuery from '../views/erc721a/Query.vue'
+import ERC721AApprove from '../views/erc721a/Approve.vue'
 
 // ERC1155 子页面
 import ERC1155Mint from '../views/erc1155/Mint.vue'
@@ -50,6 +56,33 @@ const routes = [
         path: 'approve',
         name: 'ERC721Approve',
         component: ERC721Approve,
+        meta: { requiresWallet: true }
+      }
+    ]
+  },
+  {
+    path: '/erc721a',
+    name: 'ERC721A',
+    component: ERC721A,
+    redirect: '/erc721a/mint',
+    meta: { requiresWallet: true },
+    children: [
+      {
+        path: 'mint',
+        name: 'ERC721AMint',
+        component: ERC721AMint,
+        meta: { requiresWallet: true }
+      },
+      {
+        path: 'query',
+        name: 'ERC721AQuery',
+        component: ERC721AQuery,
+        meta: { requiresWallet: true }
+      },
+      {
+        path: 'approve',
+        name: 'ERC721AApprove',
+        component: ERC721AApprove,
         meta: { requiresWallet: true }
       }
     ]

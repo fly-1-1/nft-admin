@@ -5,12 +5,20 @@ export const useContractsStore = defineStore('contracts', () => {
   // State
   const deployedContracts = ref({
     WTFApe: [],
-    BAYC1155: []
+    BAYC1155: [],
+    ERC721A: []
   })
 
   // Actions
+  function ensureTypeExists(type) {
+    if (!Array.isArray(deployedContracts.value[type])) {
+      deployedContracts.value[type] = []
+    }
+  }
+
   function addContract(type, contractData) {
-    if (type === 'WTFApe' || type === 'BAYC1155') {
+    if (type === 'WTFApe' || type === 'BAYC1155' || type === 'ERC721A') {
+      ensureTypeExists(type)
       deployedContracts.value[type].push({
         address: contractData.address,
         name: contractData.name,
@@ -25,7 +33,8 @@ export const useContractsStore = defineStore('contracts', () => {
   }
 
   function removeContract(type, address) {
-    if (type === 'WTFApe' || type === 'BAYC1155') {
+    if (type === 'WTFApe' || type === 'BAYC1155' || type === 'ERC721A') {
+      ensureTypeExists(type)
       deployedContracts.value[type] = deployedContracts.value[type].filter(
         c => c.address.toLowerCase() !== address.toLowerCase()
       )
@@ -34,7 +43,8 @@ export const useContractsStore = defineStore('contracts', () => {
   }
 
   function getContract(type, address) {
-    if (type === 'WTFApe' || type === 'BAYC1155') {
+    if (type === 'WTFApe' || type === 'BAYC1155' || type === 'ERC721A') {
+      ensureTypeExists(type)
       return deployedContracts.value[type].find(
         c => c.address.toLowerCase() === address.toLowerCase()
       )
@@ -54,7 +64,12 @@ export const useContractsStore = defineStore('contracts', () => {
     try {
       const saved = localStorage.getItem('deployedContracts')
       if (saved) {
-        deployedContracts.value = JSON.parse(saved)
+        const parsed = JSON.parse(saved)
+        deployedContracts.value = {
+          WTFApe: Array.isArray(parsed.WTFApe) ? parsed.WTFApe : [],
+          BAYC1155: Array.isArray(parsed.BAYC1155) ? parsed.BAYC1155 : [],
+          ERC721A: Array.isArray(parsed.ERC721A) ? parsed.ERC721A : []
+        }
       }
     } catch (error) {
       console.error('加载合约信息失败:', error)
@@ -64,7 +79,8 @@ export const useContractsStore = defineStore('contracts', () => {
   function clearAll() {
     deployedContracts.value = {
       WTFApe: [],
-      BAYC1155: []
+      BAYC1155: [],
+      ERC721A: []
     }
     localStorage.removeItem('deployedContracts')
   }

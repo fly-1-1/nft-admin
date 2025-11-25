@@ -1,7 +1,8 @@
 import { ethers } from 'ethers'
 import WTFApeArtifact from '../contracts/WTFApe.json'
 import BAYC1155Artifact from '../contracts/BAYC1155.json'
-import { APE_BYTE_CODE, BAYC_1155_BYTE_CODE } from '../byteCode/byteCode'
+import ERC721AArtifact from '../contracts/ERC721A.json'
+import { APE_BYTE_CODE, BAYC_1155_BYTE_CODE, ERC721A_BYTE_CODE } from '../byteCode/byteCode'
 
 function normalizeBytecode(input) {
   if (!input || typeof input !== 'string') return null
@@ -137,6 +138,39 @@ export async function deployBAYC1155(signer, bytecode) {
 }
 
 /**
+ * 部署 ERC721A 合约
+ */
+export async function deployERC721A(signer, name, symbol, bytecode) {
+  try {
+    const contractBytecode = resolveBytecode(bytecode, ERC721A_BYTE_CODE || ERC721AArtifact.bytecode, 'ERC721A')
+
+    // 创建合约工厂
+    const factory = new ethers.ContractFactory(
+      ERC721AArtifact.abi,
+      contractBytecode,
+      signer
+    )
+
+    // 部署合约
+    const contract = await factory.deploy(name, symbol)
+    await contract.waitForDeployment()
+
+    const address = await contract.getAddress()
+    console.log('ERC721A 部署成功:', address)
+
+    return {
+      contract,
+      address,
+      name,
+      symbol
+    }
+  } catch (error) {
+    console.error('部署 ERC721A 失败:', error)
+    throw error
+  }
+}
+
+/**
  * 获取 WTFApe 合约实例
  */
 export function getWTFApeContract(address, signerOrProvider) {
@@ -148,6 +182,13 @@ export function getWTFApeContract(address, signerOrProvider) {
  */
 export function getBAYC1155Contract(address, signerOrProvider) {
   return new ethers.Contract(address, BAYC1155Artifact.abi, signerOrProvider)
+}
+
+/**
+ * 获取 ERC721A 合约实例
+ */
+export function getERC721AContract(address, signerOrProvider) {
+  return new ethers.Contract(address, ERC721AArtifact.abi, signerOrProvider)
 }
 
 /**
@@ -232,6 +273,81 @@ export const ERC721Operations = {
   // 查询批量授权
   async isApprovedForAll(contract, owner, operator) {
     return await contract.isApprovedForAll(owner, operator)
+  }
+}
+
+/**
+ * ERC721A 操作
+ */
+export const ERC721AOperations = {
+  // 批量铸造（ERC721A 的核心优势）
+  async safeMint(contract, to, quantity) {
+    const tx = await contract.safeMint(to, quantity)
+    await tx.wait()
+    return tx
+  },
+
+  // 转账
+  async transferFrom(contract, from, to, tokenId) {
+    const tx = await contract.transferFrom(from, to, tokenId)
+    await tx.wait()
+    return tx
+  },
+
+  // 安全转账
+  async safeTransferFrom(contract, from, to, tokenId) {
+    const tx = await contract['safeTransferFrom(address,address,uint256)'](from, to, tokenId)
+    await tx.wait()
+    return tx
+  },
+
+  // 授权
+  async approve(contract, to, tokenId) {
+    const tx = await contract.approve(to, tokenId)
+    await tx.wait()
+    return tx
+  },
+
+  // 批量授权
+  async setApprovalForAll(contract, operator, approved) {
+    const tx = await contract.setApprovalForAll(operator, approved)
+    await tx.wait()
+    return tx
+  },
+
+  // 查询余额
+  async balanceOf(contract, owner) {
+    return await contract.balanceOf(owner)
+  },
+
+  // 查询所有者
+  async ownerOf(contract, tokenId) {
+    return await contract.ownerOf(tokenId)
+  },
+
+  // 查询 URI
+  async tokenURI(contract, tokenId) {
+    return await contract.tokenURI(tokenId)
+  },
+
+  // 查询授权地址
+  async getApproved(contract, tokenId) {
+    return await contract.getApproved(tokenId)
+  },
+
+  // 查询批量授权
+  async isApprovedForAll(contract, owner, operator) {
+    return await contract.isApprovedForAll(owner, operator)
+  },
+
+  // 查询总供应量
+  async totalSupply(contract) {
+    return await contract.totalSupply()
+  },
+
+  // 查询用户已铸造数量（ERC721A 特有）
+  async numberMinted(contract, owner) {
+    return await contract.numberMinted(owner)
   }
 }
 

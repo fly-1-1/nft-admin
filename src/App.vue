@@ -17,7 +17,7 @@
           </div>
           
           <!-- Centered Navigation -->
-          <nav class="hidden md:flex items-center justify-center space-x-8 flex-1">
+          <nav class="hidden md:flex items-center justify-center space-x-6 flex-1">
             <router-link 
               to="/" 
               class="text-gray-600 hover:text-gray-900 transition-colors"
@@ -38,6 +38,13 @@
               :class="{ 'text-primary-600 font-medium': $route.path === '/erc721' }"
             >
               ERC721
+            </router-link>
+            <router-link 
+              to="/erc721a" 
+              class="text-gray-600 hover:text-gray-900 transition-colors"
+              :class="{ 'text-primary-600 font-medium': $route.path === '/erc721a' }"
+            >
+              ERC721A
             </router-link>
             <router-link 
               to="/erc1155" 
